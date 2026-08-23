@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { resolvePackageVersion } from "./package-version.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const upstreamDir = path.resolve(ROOT, process.env.UPSTREAM_DIR ?? "upstream");
@@ -48,6 +49,11 @@ if (normalizedRef !== packageVersion) {
   );
 }
 
+const resolvedPackageVersion = resolvePackageVersion(
+  packageVersion,
+  process.env.NPM_VERSION ?? ""
+);
+
 let commit = "unknown";
 try {
   commit = execFileSync("git", ["-C", upstreamDir, "rev-parse", "HEAD"], {
@@ -60,6 +66,7 @@ try {
 const values = {
   tag: upstreamRef,
   version: packageVersion,
+  package_version: resolvedPackageVersion,
   wasm_bindgen_version: wasmBindgenVersion,
   commit
 };

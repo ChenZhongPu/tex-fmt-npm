@@ -42,6 +42,13 @@ if (!packageJson.name || !packageJson.version || !packageJson.repository?.url) {
   throw new Error("Generated package.json is missing name, version, or repository");
 }
 
+if (
+  !Array.isArray(packageJson.sideEffects) ||
+  !packageJson.sideEffects.includes("./tex_fmt.js")
+) {
+  throw new Error("Generated package.json must preserve tex_fmt.js side effects");
+}
+
 const indexSource = fs.readFileSync(path.join(distDir, "index.js"), "utf8");
 if (!indexSource.includes("export const version")) {
   throw new Error("Generated package adapter does not expose version()");

@@ -8,6 +8,11 @@ on:
         required: true
         default: "v0.5.7"
         type: string
+      npm_version:
+        description: "Optional npm version; empty uses the upstream version"
+        required: false
+        default: ""
+        type: string
       auth_mode:
         description: "token for the first bootstrap publish, oidc afterwards"
         required: true
@@ -73,6 +78,7 @@ jobs:
         env:
           UPSTREAM_DIR: upstream
           UPSTREAM_REF: ${{ inputs.upstream_ref }}
+          NPM_VERSION: ${{ inputs.npm_version }}
         run: node scripts/read-upstream-metadata.mjs
 
       - name: Set up Node.js
@@ -127,6 +133,7 @@ jobs:
           DIST_DIR: dist
           UPSTREAM_REF: ${{ inputs.upstream_ref }}
           UPSTREAM_VERSION: ${{ steps.metadata.outputs.version }}
+          PACKAGE_VERSION: ${{ steps.metadata.outputs.package_version }}
           UPSTREAM_COMMIT: ${{ steps.metadata.outputs.commit }}
         run: node scripts/prepare-package.mjs
 
@@ -142,9 +149,9 @@ jobs:
         working-directory: dist
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public
+        run: npm publish --access public --tag latest
 
       - name: Publish with npm Trusted Publishing
         if: inputs.auth_mode == 'oidc'
         working-directory: dist
-        run: npm publish --access public
+        run: npm publish --access public --tag latest

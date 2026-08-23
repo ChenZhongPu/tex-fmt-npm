@@ -58,14 +58,22 @@ and [granular access tokens](https://docs.npmjs.com/about-access-tokens/).
 2. Select **Publish tex-fmt WASM package**.
 3. Click **Run workflow**.
 4. Set `upstream_ref` to an upstream release tag, such as `v0.5.7`.
-5. Select `token` or `oidc` according to the configured npm authentication.
+5. Leave `npm_version` empty to use the matching upstream version, or enter a
+   downstream version such as `0.5.7-npm.1` when republishing the same
+   upstream source with packaging fixes.
+6. Select `token` or `oidc` according to the configured npm authentication.
 
 The workflow only accepts release tags. It also verifies that the tag version
 matches the version in the upstream `Cargo.toml`.
 
-The npm version is the upstream version without the leading `v`: upstream tag
-`v0.5.7` produces npm version `0.5.7`. An npm version cannot be overwritten,
-so the same upstream tag must not be published twice.
+By default, the npm version is the upstream version without the leading `v`:
+upstream tag `v0.5.7` produces npm version `0.5.7`. To republish that same
+upstream source with a downstream packaging fix, set `npm_version` to a valid
+SemVer prerelease such as `0.5.7-npm.1`. The override must retain the upstream
+version as its base. The workflow publishes prereleases under the `latest`
+dist-tag, so `npm install tex-fmt` resolves them; version ranges such as
+`^0.5.7` do not include prerelease versions. An npm version cannot be
+overwritten, so the same downstream version must not be published twice.
 
 ## What the workflow does
 
@@ -80,6 +88,10 @@ The workflow in [`.github/workflows/publish.yml`](./.github/workflows/publish.ym
 7. Creates npm metadata, a README, the upstream license, and `UPSTREAM.md`.
 8. Runs package smoke tests and `npm pack --dry-run`.
 9. Publishes the generated package to npm.
+
+The package metadata marks `./tex_fmt.js` as side-effectful because importing
+that generated module initializes the WASM runtime. This prevents bundlers
+from removing the initialization when an application only imports `main`.
 
 ## Usage
 
