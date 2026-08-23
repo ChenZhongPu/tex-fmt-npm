@@ -1,5 +1,7 @@
 # tex-fmt WASM
 
+[![npm version](https://img.shields.io/npm/v/tex-fmt.svg)](https://www.npmjs.com/package/tex-fmt)
+
 This is an unofficial npm distribution of the WebAssembly build of
 [`WGUNDERWOOD/tex-fmt`](https://github.com/WGUNDERWOOD/tex-fmt), a fast LaTeX
 formatter written in Rust.

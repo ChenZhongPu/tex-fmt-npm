@@ -1,5 +1,7 @@
 # tex-fmt-npm
 
+[![npm version](https://img.shields.io/npm/v/tex-fmt.svg)](https://www.npmjs.com/package/tex-fmt)
+
 This repository exists to publish the WebAssembly build of the upstream
 [`WGUNDERWOOD/tex-fmt`](https://github.com/WGUNDERWOOD/tex-fmt) project to npm
 as [`tex-fmt`](https://www.npmjs.com/package/tex-fmt).
