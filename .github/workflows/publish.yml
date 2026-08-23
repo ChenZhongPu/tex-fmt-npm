@@ -35,7 +35,7 @@ jobs:
 
     steps:
       - name: Checkout packaging repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Validate packaging configuration
         id: config
@@ -61,7 +61,7 @@ jobs:
           }
 
       - name: Checkout upstream release
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ${{ steps.config.outputs.upstream_repository }}
           ref: ${{ inputs.upstream_ref }}
@@ -76,7 +76,7 @@ jobs:
         run: node scripts/read-upstream-metadata.mjs
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 24
           registry-url: https://registry.npmjs.org
