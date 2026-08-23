@@ -1,0 +1,150 @@
+name: Publish tex-fmt WASM package
+
+on:
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: "Upstream release tag, for example v0.5.7"
+        required: true
+        default: "v0.5.7"
+        type: string
+      auth_mode:
+        description: "token for the first bootstrap publish, oidc afterwards"
+        required: true
+        default: "token"
+        type: choice
+        options:
+          - token
+          - oidc
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tex-fmt-wasm-publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Build and publish
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Checkout packaging repository
+        uses: actions/checkout@v4
+
+      - name: Validate packaging configuration
+        id: config
+        run: node scripts/read-config.mjs github-output
+
+      - name: Validate release input
+        env:
+          UPSTREAM_REF: ${{ inputs.upstream_ref }}
+        run: |
+          case "$UPSTREAM_REF" in
+            v[0-9]*|[0-9]*) ;;
+            *) echo "upstream_ref must be a release tag such as v0.5.7" >&2; exit 1 ;;
+          esac
+
+      - name: Check bootstrap token
+        if: inputs.auth_mode == 'token'
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          test -n "$NPM_TOKEN" || {
+            echo "auth_mode=token requires the NPM_TOKEN Actions secret" >&2
+            exit 1
+          }
+
+      - name: Checkout upstream release
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.config.outputs.upstream_repository }}
+          ref: ${{ inputs.upstream_ref }}
+          path: upstream
+          fetch-depth: 1
+
+      - name: Read upstream metadata
+        id: metadata
+        env:
+          UPSTREAM_DIR: upstream
+          UPSTREAM_REF: ${{ inputs.upstream_ref }}
+        run: node scripts/read-upstream-metadata.mjs
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: upstream -> upstream/target
+
+      - name: Run upstream tests
+        working-directory: upstream
+        run: cargo test --locked
+
+      - name: Install matching wasm-bindgen CLI
+        run: cargo install wasm-bindgen-cli --version "${{ steps.metadata.outputs.wasm_bindgen_version }}" --locked
+
+      - name: Build upstream WASM library
+        working-directory: upstream
+        run: cargo build --release --locked --features wasm --lib --target wasm32-unknown-unknown
+
+      - name: Generate npm-target WASM bindings
+        working-directory: upstream
+        run: |
+          rm -rf ../dist ../node-smoke
+          mkdir -p ../dist ../node-smoke
+          wasm-bindgen \
+            --target "${{ steps.config.outputs.wasm_target }}" \
+            --out-dir ../dist \
+            target/wasm32-unknown-unknown/release/tex_fmt.wasm
+
+      - name: Generate Node.js smoke-test bindings
+        working-directory: upstream
+        run: |
+          wasm-bindgen \
+            --target nodejs \
+            --out-dir ../node-smoke \
+            target/wasm32-unknown-unknown/release/tex_fmt.wasm
+
+      - name: Prepare npm package metadata
+        env:
+          UPSTREAM_DIR: upstream
+          DIST_DIR: dist
+          UPSTREAM_REF: ${{ inputs.upstream_ref }}
+          UPSTREAM_VERSION: ${{ steps.metadata.outputs.version }}
+          UPSTREAM_COMMIT: ${{ steps.metadata.outputs.commit }}
+        run: node scripts/prepare-package.mjs
+
+      - name: Verify generated package
+        run: node scripts/smoke-test.mjs --require-dist --node-smoke-dir node-smoke
+
+      - name: Show package contents
+        working-directory: dist
+        run: npm pack --dry-run
+
+      - name: Publish with bootstrap token
+        if: inputs.auth_mode == 'token'
+        working-directory: dist
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
+
+      - name: Publish with npm Trusted Publishing
+        if: inputs.auth_mode == 'oidc'
+        working-directory: dist
+        run: npm publish --access public

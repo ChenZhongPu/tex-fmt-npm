@@ -1,0 +1,6 @@
+{
+  "packageName": "tex-fmt",
+  "repositoryUrl": "https://github.com/ChenZhongPu/tex-fmt-npm",
+  "upstreamRepository": "WGUNDERWOOD/tex-fmt",
+  "wasmTarget": "bundler"
+}

@@ -1,0 +1,17 @@
+# Rust and upstream build artifacts
+/upstream/
+/target/
+
+# Generated npm package and smoke-test output
+/dist/
+/node-smoke/
+/*.tgz
+
+# Node tooling and local credentials
+/node_modules/
+.npmrc
+
+# Local editor and OS files
+.DS_Store
+.idea/
+.vscode/

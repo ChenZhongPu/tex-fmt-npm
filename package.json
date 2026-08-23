@@ -1,0 +1,13 @@
+{
+  "name": "tex-fmt-wasm-npm-maintainer",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "check-config": "node scripts/read-config.mjs --check",
+    "test": "node scripts/read-config.mjs --check",
+    "smoke-test": "node scripts/smoke-test.mjs --require-dist"
+  }
+}
