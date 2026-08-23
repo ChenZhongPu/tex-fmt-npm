@@ -25,10 +25,6 @@ Release metadata is kept in [`release.config.json`](./release.config.json):
 }
 ```
 
-The npm name `tex-fmt` is currently unregistered. If it becomes unavailable,
-change `packageName` before publishing. The package name must be available to
-the npm account used by the workflow.
-
 `wasmTarget` supports:
 
 - `bundler` for Vite, Webpack, Rollup, and similar bundlers;
