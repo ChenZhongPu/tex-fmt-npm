@@ -30,27 +30,19 @@ Release metadata is kept in [`release.config.json`](./release.config.json):
 - `bundler` for Vite, Webpack, Rollup, and similar bundlers;
 - `web` for browser applications using native ES modules.
 
-## First publish
+## Trusted Publishing
 
-The workflow is intentionally manual. Before the first publish:
+The workflow is intentionally manual and publishes exclusively through
+[npm Trusted Publishing](https://docs.npmjs.com/trusted-publishers/) (OIDC)
+with provenance enabled. No `NPM_TOKEN` secret is required.
 
-1. Create an npm granular access token with publish permission for `tex-fmt`.
-2. In the GitHub repository, open **Settings → Secrets and variables → Actions**.
-3. Add the token as an Actions secret named `NPM_TOKEN`.
-4. Open **Actions → Publish tex-fmt WASM package → Run workflow**.
-5. Enter an upstream release tag, for example `v0.5.8`.
-6. Keep `auth_mode` set to `token`.
+In the `tex-fmt` package settings on npmjs.com (**Settings → Trusted Publisher → GitHub Actions**),
+configure:
 
-The token is used only by the publish step and is never committed to this
-repository.
-
-After the first successful publish, configure npm Trusted Publishing for this
-GitHub repository and `.github/workflows/publish.yml`. Then select
-`auth_mode: oidc` for later releases. Once OIDC publishing has been verified,
-the `NPM_TOKEN` secret can be removed.
-
-See npm's documentation for [Trusted Publishing](https://docs.npmjs.com/trusted-publishers/)
-and [granular access tokens](https://docs.npmjs.com/about-access-tokens/).
+- **Organization or user**: `ChenZhongPu`
+- **Repository**: `tex-fmt-npm`
+- **Workflow filename**: `publish.yml`
+- **Environment name**: `npm-release`
 
 ## Manual release
 
@@ -61,7 +53,6 @@ and [granular access tokens](https://docs.npmjs.com/about-access-tokens/).
 5. Leave `npm_version` empty to use the matching upstream version, or enter a
    downstream version such as `0.5.8-npm.1` when republishing the same
    upstream source with packaging fixes.
-6. Select `token` or `oidc` according to the configured npm authentication.
 
 The workflow only accepts release tags. It also verifies that the tag version
 matches the version in the upstream `Cargo.toml`.

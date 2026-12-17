@@ -13,14 +13,6 @@ on:
         required: false
         default: ""
         type: string
-      auth_mode:
-        description: "token for the first bootstrap publish, oidc afterwards"
-        required: true
-        default: "token"
-        type: choice
-        options:
-          - token
-          - oidc
 
 permissions:
   contents: read
@@ -55,16 +47,6 @@ jobs:
             *) echo "upstream_ref must be a release tag such as v0.5.8" >&2; exit 1 ;;
           esac
 
-      - name: Check bootstrap token
-        if: inputs.auth_mode == 'token'
-        env:
-          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          test -n "$NPM_TOKEN" || {
-            echo "auth_mode=token requires the NPM_TOKEN Actions secret" >&2
-            exit 1
-          }
-
       - name: Checkout upstream release
         uses: actions/checkout@v5
         with:
@@ -85,7 +67,6 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
 
       - name: Set up Rust
@@ -144,14 +125,6 @@ jobs:
         working-directory: dist
         run: npm pack --dry-run
 
-      - name: Publish with bootstrap token
-        if: inputs.auth_mode == 'token'
-        working-directory: dist
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish --access public --tag latest
-
       - name: Publish with npm Trusted Publishing
-        if: inputs.auth_mode == 'oidc'
         working-directory: dist
-        run: npm publish --access public --tag latest
+        run: npm publish --provenance --access public --tag latest
