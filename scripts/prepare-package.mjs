@@ -56,10 +56,22 @@ const packageReadme = fs
   .replaceAll("@your-npm-scope/tex-fmt", config.packageName);
 fs.writeFileSync(path.join(distDir, "README.md"), packageReadme);
 
+const generatedTypes = fs.readFileSync(
+  path.join(distDir, "tex_fmt.d.ts"),
+  "utf8"
+);
+const hasUpstreamVersion = /^export\s+function\s+version\s*\(/m.test(
+  generatedTypes
+);
+
 const indexSource =
   config.wasmTarget === "bundler"
-    ? `export { main } from "./tex_fmt.js";\nexport const version = () => "v${upstreamVersion}";\n`
-    : `export { default } from "./tex_fmt.js";\nexport { main } from "./tex_fmt.js";\nexport const version = () => "v${upstreamVersion}";\n`;
+    ? hasUpstreamVersion
+      ? 'export { main, version } from "./tex_fmt.js";\n'
+      : `export { main } from "./tex_fmt.js";\nexport const version = () => "v${upstreamVersion}";\n`
+    : hasUpstreamVersion
+      ? 'export { default, main, version } from "./tex_fmt.js";\n'
+      : `export { default } from "./tex_fmt.js";\nexport { main } from "./tex_fmt.js";\nexport const version = () => "v${upstreamVersion}";\n`;
 const indexTypes =
   config.wasmTarget === "bundler"
     ? "export function main(text: string, config: string): any;\nexport function version(): string;\n"

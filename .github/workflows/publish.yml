@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       upstream_ref:
-        description: "Upstream release tag, for example v0.5.7"
+        description: "Upstream release tag, for example v0.5.8"
         required: true
-        default: "v0.5.7"
+        default: "v0.5.8"
         type: string
       npm_version:
         description: "Optional npm version; empty uses the upstream version"
@@ -52,7 +52,7 @@ jobs:
         run: |
           case "$UPSTREAM_REF" in
             v[0-9]*|[0-9]*) ;;
-            *) echo "upstream_ref must be a release tag such as v0.5.7" >&2; exit 1 ;;
+            *) echo "upstream_ref must be a release tag such as v0.5.8" >&2; exit 1 ;;
           esac
 
       - name: Check bootstrap token

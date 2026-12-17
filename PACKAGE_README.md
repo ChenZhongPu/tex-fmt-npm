@@ -31,13 +31,14 @@ target initializes automatically when the package is imported and is
 suitable for Vite, Webpack, and similar tools.
 
 When `wasmTarget` is set to `web`, use the generated initializer before
-calling `main`:
+calling `main` or `version`:
 
 ```js
 import init, { main, version } from "@your-npm-scope/tex-fmt";
 
 await init();
 const result = main(sourceText, "");
+console.log(version());
 ```
 
 ## License

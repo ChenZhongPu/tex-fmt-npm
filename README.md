@@ -38,7 +38,7 @@ The workflow is intentionally manual. Before the first publish:
 2. In the GitHub repository, open **Settings → Secrets and variables → Actions**.
 3. Add the token as an Actions secret named `NPM_TOKEN`.
 4. Open **Actions → Publish tex-fmt WASM package → Run workflow**.
-5. Enter an upstream release tag, for example `v0.5.7`.
+5. Enter an upstream release tag, for example `v0.5.8`.
 6. Keep `auth_mode` set to `token`.
 
 The token is used only by the publish step and is never committed to this
@@ -57,9 +57,9 @@ and [granular access tokens](https://docs.npmjs.com/about-access-tokens/).
 1. Open the **Actions** tab.
 2. Select **Publish tex-fmt WASM package**.
 3. Click **Run workflow**.
-4. Set `upstream_ref` to an upstream release tag, such as `v0.5.7`.
+4. Set `upstream_ref` to an upstream release tag, such as `v0.5.8`.
 5. Leave `npm_version` empty to use the matching upstream version, or enter a
-   downstream version such as `0.5.7-npm.1` when republishing the same
+   downstream version such as `0.5.8-npm.1` when republishing the same
    upstream source with packaging fixes.
 6. Select `token` or `oidc` according to the configured npm authentication.
 
@@ -67,12 +67,12 @@ The workflow only accepts release tags. It also verifies that the tag version
 matches the version in the upstream `Cargo.toml`.
 
 By default, the npm version is the upstream version without the leading `v`:
-upstream tag `v0.5.7` produces npm version `0.5.7`. To republish that same
+upstream tag `v0.5.8` produces npm version `0.5.8`. To republish that same
 upstream source with a downstream packaging fix, set `npm_version` to a valid
-SemVer prerelease such as `0.5.7-npm.1`. The override must retain the upstream
+SemVer prerelease such as `0.5.8-npm.1`. The override must retain the upstream
 version as its base. The workflow publishes prereleases under the `latest`
 dist-tag, so `npm install tex-fmt` resolves them; version ranges such as
-`^0.5.7` do not include prerelease versions. An npm version cannot be
+`^0.5.8` do not include prerelease versions. An npm version cannot be
 overwritten, so the same downstream version must not be published twice.
 
 ## What the workflow does
@@ -91,7 +91,8 @@ The workflow in [`.github/workflows/publish.yml`](./.github/workflows/publish.ym
 
 The package metadata marks `./tex_fmt.js` as side-effectful because importing
 that generated module initializes the WASM runtime. This prevents bundlers
-from removing the initialization when an application only imports `main`.
+from removing the initialization when an application only imports `main` or
+`version`.
 
 ## Usage
 
@@ -108,8 +109,9 @@ console.log(result.logs);
 ```
 
 `main(text, configToml)` is the upstream formatter entry point. It returns an
-object containing `output` and `logs`. `version()` is supplied by this package
-wrapper and returns the upstream release version.
+object containing `output` and `logs`. `version()` returns the upstream release
+version (re-exported from the upstream WASM bindings when available, or
+supplied by a fallback wrapper for older releases).
 
 For browser projects that need explicit WASM initialization, set
 `wasmTarget` to `web` before publishing:

@@ -50,7 +50,12 @@ if (
 }
 
 const indexSource = fs.readFileSync(path.join(distDir, "index.js"), "utf8");
-if (!indexSource.includes("export const version")) {
+const reexportsVersion =
+  /\bexport\s*\{[^}]*\bversion\b[^}]*\}\s*from\s*["']\.\/tex_fmt\.js["']/.test(
+    indexSource
+  );
+const definesFallbackVersion = /\bexport\s+const\s+version\b/.test(indexSource);
+if (!reexportsVersion && !definesFallbackVersion) {
   throw new Error("Generated package adapter does not expose version()");
 }
 
@@ -72,6 +77,23 @@ if (nodeSmokeDir) {
   }
   if (typeof api.main !== "function") {
     throw new Error("Generated WASM bindings do not export main");
+  }
+  if (reexportsVersion && typeof api.version !== "function") {
+    throw new Error("Generated WASM bindings do not export version");
+  }
+  if (typeof api.version === "function") {
+    const wasmVersion = api.version();
+    const expectedVersion = packageJson["x-upstream"]?.version
+      ? `v${packageJson["x-upstream"].version}`
+      : null;
+    if (
+      typeof wasmVersion !== "string" ||
+      (expectedVersion && wasmVersion !== expectedVersion)
+    ) {
+      throw new Error(
+        `tex-fmt WASM version() returned unexpected value: ${wasmVersion}`
+      );
+    }
   }
 
   const input =
